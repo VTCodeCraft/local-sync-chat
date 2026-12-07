@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'connection_test_screen.dart';
 import 'nearby_device.dart';
 import 'pair_device_screen.dart';
 
@@ -70,6 +71,18 @@ class NearbyDevicesScreen extends StatelessWidget {
                       ),
                     ),
                   ),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: TextButton.icon(
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const ConnectionTestScreen(),
+                      ),
+                    ),
+                    icon: const Icon(Icons.cable_rounded),
+                    label: const Text('Connection test'),
+                  ),
+                ),
               ],
             ),
           ),
