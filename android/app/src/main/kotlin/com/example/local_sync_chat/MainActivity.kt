@@ -1,6 +1,7 @@
 package com.example.local_sync_chat
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Handler
@@ -14,6 +15,7 @@ class MainActivity : FlutterActivity() {
     private val handler = Handler(Looper.getMainLooper())
     private val lan by lazy { LanDiscovery(this, handler) }
     private lateinit var channel: MethodChannel
+    private var pairingChannel: PairingChannel? = null
     private val bluetooth by lazy {
         BluetoothProbe(this, handler) { channel.invokeMethod("bluetoothProbeReceived", null) }
     }
@@ -24,6 +26,7 @@ class MainActivity : FlutterActivity() {
         super.configureFlutterEngine(flutterEngine)
         channel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "local_sync_chat/connection_test")
         channel.setMethodCallHandler(::handleTestCall)
+        pairingChannel = PairingChannel(this, handler, flutterEngine.dartExecutor.binaryMessenger, ::requestBluetoothPermissions)
     }
 
     private fun handleTestCall(call: MethodCall, result: MethodChannel.Result) {
@@ -103,10 +106,18 @@ class MainActivity : FlutterActivity() {
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
         stopTests()
+        pairingChannel?.dispose()
+        pairingChannel = null
         permissionRequest?.success(false)
         permissionRequest = null
         channel.setMethodCallHandler(null)
         super.cleanUpFlutterEngine(flutterEngine)
+    }
+
+    @Deprecated("FlutterActivity uses the platform activity result callback.")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        pairingChannel?.onActivityResult(requestCode, resultCode, data)
     }
 
     private companion object {

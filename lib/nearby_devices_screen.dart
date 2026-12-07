@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'connection_test_screen.dart';
+import 'device_pairing_screen.dart';
 import 'nearby_device.dart';
 import 'pair_device_screen.dart';
 
@@ -27,6 +28,19 @@ class NearbyDevicesScreen extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
               children: [
                 Text('Nearby devices', style: theme.textTheme.headlineMedium),
+                const SizedBox(height: 16),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: FilledButton.icon(
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const DevicePairingScreen(),
+                      ),
+                    ),
+                    icon: const Icon(Icons.devices_rounded),
+                    label: const Text('Pair devices'),
+                  ),
+                ),
                 const SizedBox(height: 16),
                 const SizedBox(height: 8),
                 Text(
